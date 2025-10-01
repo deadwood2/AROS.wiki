@@ -74,6 +74,10 @@ Proposal: Understand if alignment is really needed and if it actually works. If 
 
 3. struct Semaphore
 
+In ADT struct Semaphore has embedded spinlock_t. In dd this spinlock has been removed as there was no placed in AROS codes where this spinlock was used.
+
+Proposal: decide if spinlock in Semaphore will be needed in future. If yes, add spinlock to Semaphore in dd repo for everything other then m68k and x86_64.
+
 ### Other
 
 1. MsgPorts created on stack
