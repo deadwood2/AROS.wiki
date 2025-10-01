@@ -33,6 +33,7 @@ dd repo introduced a concept of private and public SDK, not publishing headers a
 A problem my arise in future when a breaking change is done in dd repo in mentioned components. Such change is an allowed change from dd repo guarantees, but all elements are public in ADT, it would be considered a breaking change there.
 
 Proposal1: Agree and document in ADT repo that SDK for selected components is not guaranteed to be backwards compatible
+
 Proposal2: Port SDK solution from dd to ADT and hide part of SDK in the same way as in dd.
 
 4. LVO differences
