@@ -70,13 +70,15 @@ Proposal: Understand if alignment is really needed and if it actually works. If 
 
 2. struct MsgPort
 
+In dd repo, a 2xIPTR space is added at end of struct MsgPort for everything other then m68k. This space is internally used to hold a spinlock without exposing it externally. In ADT spinlock is exposed based on __AROSPLATFORM_SMP__ which is defined for armhf targets.
 
+Proposal: Keep __AROSPLATFORM_SMP__ defined for armhf in ADT as obligatory. Adjust the size of private space in dd repo based on decision on 1) above and Other.1 below.
 
 3. struct Semaphore
 
 In ADT struct Semaphore has embedded spinlock_t. In dd this spinlock has been removed as there was no placed in AROS codes where this spinlock was used.
 
-Proposal: decide if spinlock in Semaphore will be needed in future. If yes, add spinlock to Semaphore in dd repo for everything other then m68k and x86_64.
+Proposal: decide if spinlock in Semaphore will be needed in future. If yes, add spinlock to Semaphore in dd repo for everything other then m68k and x86_64. If not, adjust Semaphore in ADT.
 
 ### Other
 
@@ -85,3 +87,7 @@ Proposal: decide if spinlock in Semaphore will be needed in future. If yes, add 
 It's a common practice in Amiga codes to create message port on stack and initialize it manually on caller side. This however causes and issue when MsgPort hides a spinlock inside. On x86_64 I (deadwood) was able to get away with this by adding an initization magic field inside spinlock, after union and before Owner pointer where there was a free space due to alignment rules. For armhf this will not work as there is no free space there.
 
 Proposal: for armhf add one more private field to struct MsgPort which will contain initialization magic marker and will be used to perform lazy spinlock initialization.
+
+2. Semaphores created on stack
+
+Depending on whether Semaphore will end up having a spinlock, we are possibly looking at same issues as 1) above.
