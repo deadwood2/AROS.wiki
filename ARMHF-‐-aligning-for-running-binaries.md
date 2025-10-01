@@ -38,9 +38,25 @@ Proposal2: Port SDK solution from dd to ADT and hide part of SDK in the same way
 
 4. LVO differences
 
+dd repo snapshoted the state of LVOs in 2019.
+
 4.1 Exec
+
+ADT repo moved the per task storage functions from exec.library to task.resource (2023). These changes were not reflected in dd repo.
+
+Proposal: in ADT add private functions to exec that will call back to task.resource. in dd repo add functions to task.resource to call back to exec.
+
 4.2 Freetype
+
+There was a re-organization of LVOs in freetype2.library in 2021 in ADT repo. These changes were not reflected in dd repo.
+Proposal1: return the LVOs in ADT repo to pre-2021 state
+Proposal2: use "dual-loading of libraries" approach with freetype2.library (since it's already on the list of potentially impacted libraries)
+
 4.3 Png
+
+In 2024 an existing function in png.library was modified (using same LVO) because it could not work correctly due to C library dependency (it was broken before modification). This change is not needed in ADT repository.
+
+Proposal: use "dual-loading of libraries" approach with png.library (since it's already on the list of potentially impacted libraries)
 
 5. Structure differences
 5.1 spintlock_t
