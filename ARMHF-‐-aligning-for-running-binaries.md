@@ -10,7 +10,7 @@ As an outcome, a binary build from sourced of ADT repo should be able to run on 
 
 State of builds:
 * ADT - armhf is currently built in nightly builds and exposed to public. Changes to binary interfaces are (still allowed?/not allowed anymore?)
-* dd - armhf is not built in nightly builds and is not officially supported or guaranteed stables. Changes to binary interface are still allowed.
+* dd - armhf is not built in nightly builds and is not officially supported or guaranteed stable. Changes to binary interface are still allowed.
 
 ## List of topics
 
@@ -62,6 +62,22 @@ Proposal: use "dual-loading of libraries" approach with png.library (since it's 
 
 ### Structure differences
 
-1. spintlock_t
+1. spinlock_t
+
+The "2019" spinlock_t structure has an added argument of "alignment" to 128 byte boundary. This was making any structure containing spinlock_t significantly grow in size, was causing problem for Pascal compiler and I (deadwood) personally believe this anyhow can't guarantee that the structure is aligned to 128 bytes if it is within a larger structure (struct MsgPort) which is allocated via AllocMem with 16 byte alignment. The only comment in the commit introducing this is: "according to intel docs, spinlock shall be best aligned to 128 byte boundary". dd repo removed the aligment, while ADT repo still has the alignment.
+
+Proposal: Understand if alignment is really needed and if it actually works. If it is needed for x86_64 then understand if it is needed for armhf as well. Remove otherwise or at lest remove from armhf. If this alignment turns out necessary for armhf, add it to dd repo but only for armhf case.
+
 2. struct MsgPort
+
+
+
 3. struct Semaphore
+
+### Other
+
+1. MsgPorts created on stack
+
+It's a common practice in Amiga codes to create message port on stack and initialize it manually on caller side. This however causes and issue when MsgPort hides a spinlock inside. On x86_64 I (deadwood) was able to get away with this by adding an initization magic field inside spinlock, after union and before Owner pointer where there was a free space due to alignment rules. For armhf this will not work as there is no free space there.
+
+Proposal: for armhf add one more private field to struct MsgPort which will contain initialization magic marker and will be used to perform lazy spinlock initialization.
