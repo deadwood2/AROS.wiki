@@ -20,9 +20,20 @@ Currently both repositories have the same call convention.
 
 Proposal: keep the convention unchanged OR if changes are needed align and implement the same changes in both repositories
 
-2. Libraries dual loading
+2. Libraries "conflicts"
+
+There is a set of libraries between dd and ADT which have the same name, same LVOs but they have different expectation from binary with regards to initialization of C library. In ADT they require the binary to initialize and share, while in dd in most cases they don't and don't require sharing. Due to this a binary from one repo using these libraries from another repo might behave in predictable way. Currently the following libraries are in this list: bz2, tiff, png, jpeg, z1, lzma, zsdt, lcms2, regina, freetype2, glu.
+
+Proposal: implement dual-loading mechanism by which when dos detects binary from one repository it will the serve it (via OpenLibrary) above mentioned libraries from another one (which will have to be placed somewhere on disk, separate from "native" LIBS:)
 
 3. Public SDK vs Private SDK
+
+dd repo introduced a concept of private and public SDK, not publishing headers and linklibs for selected components (mostly kernel, oop and hidd drivers) in the builds. The reason for this was to allow a level of flexibility in changing internal and low level components. dd repo does not guarantee backwards compatibility for interfaces which are not published in the build. A side-effect is that mentioned elements cannot compiled outside of AROS build system and have to be is some way integrated into AROS repository. On the other hand ADT repo has all it's headers public and published. 
+
+A problem my arise in future when a breaking change is done in dd repo in mentioned components. Such change is an allowed change from dd repo guarantees, but all elements are public in ADT, it would be considered a breaking change there.
+
+Proposal1: Agree and document in ADT repo that SDK for selected components is not guaranteed to be backwards compatible
+Proposal2: Port SDK solution from dd to ADT and hide part of SDK in the same way as in dd.
 
 4. LVO differences
 
