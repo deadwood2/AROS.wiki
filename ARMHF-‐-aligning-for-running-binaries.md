@@ -1,4 +1,6 @@
-## This document describes proposed changes needed for running ARMHF binaries between two repositories
+## Introduction
+
+**This document describes proposed changes needed for running ARMHF binaries between two repositories**
 
 Abbreviations used:
 * ADT - refers to AROS Development Team repository (https://github.com/aros-development-team/AROS)
