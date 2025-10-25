@@ -64,7 +64,9 @@ Proposal: use "dual-loading of libraries" approach with png.library (since it's 
 
 The "2019" spinlock_t structure has an added argument of "alignment" to 128 byte boundary. This was making any structure containing spinlock_t significantly grow in size, was causing problem for Pascal compiler and I (deadwood) personally believe this anyhow can't guarantee that the structure is aligned to 128 bytes if it is within a larger structure (struct MsgPort) which is allocated via AllocMem with 16 byte alignment. The only comment in the commit introducing this is: "according to intel docs, spinlock shall be best aligned to 128 byte boundary". dd repo removed the aligment, while ADT repo still has the alignment.
 
-Proposal: Understand if alignment is really needed for proper operations and if it actually works. If it is needed for x86_64 then understand if it is needed for armhf as well. Remove otherwise or at least remove from armhf. If this alignment turns out necessary for armhf, add it to dd repo but only for armhf case.
+Upon further discussion with Kalamatee, the real requirement was revealed. The need is for two spinlocks to be at least 128 bytes apart from each other in memory. This is because x86_64 CPUs have 128 byte cache line and when two spinlock are in the same cache line it cause cache congestion and loss of performance. The requirement is then not that spinglock are aligned on 128 byte boundary, but that they are 128 bytes apart and growing the structure by using alignment was chosen as solution. However using 128 byte alignment has a serious side effect (document below in section about Object alignment)
+
+Proposal: Understand if spacing off spinlocks is necessary for armhf. If it is, grow all the structures that use spinlocks to be at least 128 bytes in size by using padding. Don't use alignment on spinlock itself, so that other structure alignment is not changed and follows standard ABI definitions. If it is not, keep the alignment only for x86_64.
 
 2. struct MsgPort
 
