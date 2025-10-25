@@ -80,6 +80,21 @@ In ADT struct Semaphore has embedded spinlock_t. In dd this spinlock was removed
 
 Proposal: decide if spinlock in Semaphore will be needed in future. If yes, add spinlock to Semaphore in dd repo for everything other then m68k and x86_64. If not, remove spinlock from Semaphore in ADT.
 
+4. structure size and alignment
+
+Because of different described in 1), struct MsgPort and struct Semaphore have different sizes as well as different alignment requirements between ADT and dd. This then propagates to all structures which embed struct MsgPort and struct Semaphore and recursively all structures that embed those structures, meaning a large, unidentified portion of structures is not binary compatible between ADT and dd.
+
+Proposal: Agreements on 1, 2 and 3 should automatically close this point.
+
+5. Aligment requirement for MUI subclass data
+
+Subclass data in build is created by allocating a continuous block of memory the size of all class data in class hierarchy and then casting
+address within that block to a given subclass data structure. The address however cannot be randomly aligned. It has to be aligned in such a way that the resulting data structure meets requirements of the ABI - in other words if the data structure has a 8 byte field, that field has to be on the 8 byte boundary.
+
+As an effect of 1), in 2025 a change was made in ADT that now requires all subclass data to be aligned on 16 byte boundary as due to inclusion of struct Semaphore in one of the base MUI class data, that data structure has to be aligned on 16 byte boundary to meet ABI requirements. GCC assumes that alignment and generates SSE vectorization code which fails if the alignment is not met.
+
+Proposal: Agreement on 1 and 3 will define whether alignment has to be kept at 16 or can be lowered to 8
+
 ### Other
 
 1. MsgPorts created on stack
